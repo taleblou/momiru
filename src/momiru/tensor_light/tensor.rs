@@ -1059,7 +1059,10 @@ mod owned {
         /// repeating Shape::contiguous for each output adds needless work,
         /// particularly for many small rank-8 host tensors.
         #[inline]
-        fn allocate_validated_shape(shape: Shape<R>, alignment: usize) -> Result<Self, TensorError> {
+        pub(super) fn allocate_validated_shape(
+            shape: Shape<R>,
+            alignment: usize,
+        ) -> Result<Self, TensorError> {
             debug_assert!(alignment != 0 && alignment.is_power_of_two());
             let effective_alignment = alignment.max(core::mem::align_of::<T>());
             if shape.len() == 0 {

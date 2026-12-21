@@ -163,11 +163,11 @@ mod dtype {
     #[repr(u8)]
     pub enum DType {
         F32,
-        /// Engine-only canonical index metadata. The concrete Tensor<T> API remains F32-only.
+        /// Engine-only canonical index metadata. The concrete `Tensor<T>` API remains F32-only.
         I32,
-        /// Engine-only canonical index metadata. The concrete Tensor<T> API remains F32-only.
+        /// Engine-only canonical index metadata. The concrete `Tensor<T>` API remains F32-only.
         I64,
-        /// Engine-only canonical mask/byte metadata. The concrete Tensor<T> API remains F32-only.
+        /// Engine-only canonical mask/byte metadata. The concrete `Tensor<T>` API remains F32-only.
         U8,
         /// Auxiliary canonical u64 index result (NOT a public Tensor dtype).
         U64,
@@ -895,7 +895,7 @@ mod owned {
     where
         Rank<R>: ValidRank,
     {
-        /// Move a Vec<f32> into Tensor without copying or reallocating its data.
+        /// Move a `Vec<f32>` into Tensor without copying or reallocating its data.
         /// Alignment remains the allocator's ACTUAL alignment, never a pretend 64B.
         pub fn try_from_vec(dims: [usize; R], values: Vec<T>) -> Result<Self, TensorError> {
             let shape = Shape::contiguous(dims)?;

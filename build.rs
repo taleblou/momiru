@@ -37,7 +37,7 @@
 //   - Reject unverified code-generation overrides before native admission.
 //   - Require both exact toolchain pin and standard release profile metadata.
 //   - Never classify compiler flags or filesystem paths as signed provenance.
-//   - Retain the release admission tests under tensor_light/build_admission.
+//   - Keep release admission predicates pure and inspectable.
 //
 // Performance Objectives:
 //   - Compute policy once at compile time and export constant build metadata.

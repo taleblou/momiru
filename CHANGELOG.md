@@ -5,9 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Documentation
-- Expanded the source-backed documentation portal, edition-specific API references, execution-plan trust boundaries, compatibility matrix, troubleshooting, testing/benchmark methodology, and GitHub publication checklist. No Rust implementation, algorithms, or library dependencies were changed.
+### Restored
+- Restored the four A02 layout/view integration suites, all 23 offline benchmark targets, the General and Light A02 layout guides, and runnable `tensor_basic` / `tensor_light_basic` examples.
+- Restored `PredicateMask::is_empty`, signed view reborrows for Light views, empty non-affine flatten overflow checks and stride-GCD collision detection.
+- Added direct public-API regression tests for Light storage, indexing, views, bounded construction, auxiliary results, reduction metadata and canonical numeric helpers.
 
+### Fixed
+- Cleared compiler warnings, rustdoc HTML-tag warnings and Clippy warnings across the library, tests, benchmarks and build script while preserving the pinned toolchain and zero third-party dependencies.
+- Aligned README, CONTRIBUTING, SECURITY, SUPPORT and CHANGELOG references with the files and modules that actually exist.
+
+### Documentation
 - Reviewed source-only GitHub distribution to preserve Rust as the sole programming-language implementation (`.rs`). Non-Rust files are licensing, documentation, Cargo/GitHub configuration and required Git folder markers; no Rust algorithms were changed in this packaging audit.
 
 ### GitHub Actions hardening
@@ -22,11 +29,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Root Cargo manifest, locked toolchain, conservative build metadata, CI workflows and developer/security documentation.
+- CI source-policy, formatting, Clippy, all-feature target validation and rustdoc build steps.
 
 ### Validation and metadata
 - Clarified that the nearest-rank benchmark helper is compiled under each consuming benchmark target, not under an imaginary shared `benches::support` Rust namespace; standardized the new crate/build-script metadata header alignment.
 - Reconciled test header `Module` identifiers with the actual Cargo test-harness and library-unit module paths; executable test code is unchanged.
 - Removed unnecessary `--allow-dirty` from release packaging, retaining Cargo's clean-source check.
+- Validated locally on Linux x86_64 with Rust 1.99.1: library/all-target checks, default/all-feature/release tests, doc tests, rustfmt, Clippy with warnings denied, all benchmark target compilation, rustdoc and `cargo package --locked` passed. Cross-platform CI results and GPU execution remain unverified.
 
 ### Migration
 - Former imports of `momiru::{Tensor, ...}` from the generic edition are now `momiru::tensor::{Tensor, ...}`.

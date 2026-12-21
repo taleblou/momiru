@@ -363,6 +363,23 @@ where
     }
 }
 
+impl<'a, const R: usize> super::TensorViewMut<'a, f32, R>
+where
+    Rank<R>: ValidRank,
+{
+    /// Reborrow this view's backing span with signed-stride metadata. Offsets
+    /// are relative to the start of this view's span. The result holds the
+    /// exclusive borrow for as long as it is in use.
+    pub fn signed_view_mut(&mut self) -> Result<SignedTensorViewMut<'_, R>, TensorError> {
+        SignedTensorViewMut::new(
+            *self.shape.dims(),
+            self.shape.signed_strides(),
+            0,
+            self.data,
+        )
+    }
+}
+
 impl<const R: usize> Tensor<f32, R>
 where
     Rank<R>: ValidRank,

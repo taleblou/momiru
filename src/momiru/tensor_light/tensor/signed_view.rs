@@ -468,6 +468,17 @@ fn normal_slice_endpoint(value: Option<isize>, n: i128, default: i128, low: i128
     }
 }
 
+impl<'a, const R: usize> super::TensorView<'a, f32, R>
+where
+    Rank<R>: ValidRank,
+{
+    /// Borrow this view's backing span with signed-stride metadata, without
+    /// copying. Offsets are relative to the start of this view's span.
+    pub fn signed_view(&self) -> Result<SignedTensorView<'a, R>, TensorError> {
+        SignedTensorView::new(*self.dims(), self.shape().signed_strides(), 0, self.data)
+    }
+}
+
 impl<const R: usize> Tensor<f32, R>
 where Rank<R>: ValidRank,
 {

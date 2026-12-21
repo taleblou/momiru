@@ -239,6 +239,9 @@ where
     pub const fn len(&self) -> usize { self.shape.len() }
     #[inline(always)]
     pub const fn numel(&self) -> usize { self.shape.len() }
+    /// Whether the mask has no logical elements.
+    #[inline(always)]
+    pub const fn is_empty(&self) -> bool { self.shape.is_empty() }
     /// Actual bytes of the unpacked u8 PREDICATE_MASK payload. A packed mask
     /// is a different auxiliary representation and must be decoded before this
     /// host type is constructed; this is NOT the f32 `Shape::nbytes()` count.

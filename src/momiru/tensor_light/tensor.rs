@@ -384,16 +384,20 @@ fn mapping_has_pigeonhole_collision<const R: usize>(
     dims: &[usize; R], strides: &[isize; R], len: usize,
 ) -> bool {
     if len <= 1 || dims.contains(&0) { return false; }
-    let mut span = 1u128;
+    let mut spread = 0u128;
+    let mut divisor = 0usize;
     for axis in 0..R {
         if dims[axis] <= 1 { continue; }
+        let stride = strides[axis].unsigned_abs();
+        if divisor != 1 {
+            divisor = stride_gcd(divisor, stride);
+        }
         let extent = (dims[axis] - 1) as u128;
-        let stride = strides[axis].unsigned_abs() as u128;
-        let Some(delta) = extent.checked_mul(stride) else { return false; };
-        let Some(next) = span.checked_add(delta) else { return false; };
-        span = next;
+        let Some(delta) = extent.checked_mul(stride as u128) else { return false; };
+        let Some(next) = spread.checked_add(delta) else { return false; };
+        spread = next;
     }
-    (len as u128) > span
+    divisor != 0 && (len as u128 - 1) > spread / divisor as u128
 }
 
 /// Exact, allocation-free *tri-state* classification for bounded mappings.
@@ -545,6 +549,15 @@ pub(crate) fn collapse_flatten_group<const R: usize>(
                 let expected = base_stride.checked_mul(scale)
                     .ok_or(TensorError::ShapeOverflow)?;
                 if (strides[axis] as i128) != expected {
+                    if dims.contains(&0) {
+                        // No address is reachable, but the merged extent must
+                        // still be checked for overflow even when the stride
+                        // progression is not affine.
+                        let merged = dims[start..=end].iter().try_fold(1usize, |len, &dim| {
+                            len.checked_mul(dim).ok_or(TensorError::ShapeOverflow)
+                        })?;
+                        return Ok((merged, 0));
+                    }
                     return Err(TensorError::NonContiguous);
                 }
             } else {

@@ -3134,5 +3134,5 @@ fn gemm_entry_avx2() -> unsafe fn(&CpuCommand) {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/cpu_native_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/cpu_native_tests.rs"]
 mod cpu_native_tests;

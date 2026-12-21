@@ -6465,16 +6465,12 @@ mod execution_checks {
 /// memory topology, not merely to an arbitrary ordinal supplied by a caller.
 /// Host-only external arenas deliberately have no GPU device requirement.
 #[inline(always)]
-fn external_arena_device_is_declared(
+pub(super) fn external_arena_device_is_declared(
     device_ordinal: Option<u16>,
     frozen_memory_gpu_ordinals: &[u16],
 ) -> bool {
     device_ordinal.is_none_or(|device| frozen_memory_gpu_ordinals.contains(&device))
 }
-
-#[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/external_arena_device_membership_tests.rs"]
-mod external_arena_device_membership_tests;
 // =============================================================================
 // Memory validation
 // =============================================================================
@@ -8294,26 +8290,31 @@ impl FrozenExecutionPlan {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/exact_empty_batched_matmul.rs"]
+use execution_checks::external_arena_device_is_declared;
+#[cfg(test)]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/external_arena_device_membership_tests.rs"]
+mod external_arena_device_membership_tests;
+#[cfg(test)]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/exact_empty_batched_matmul.rs"]
 mod exact_empty_batched_matmul;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/degenerate_axis_and_single_input.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/degenerate_axis_and_single_input.rs"]
 mod degenerate_axis_and_single_input;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/zero_padding_semantics.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/zero_padding_semantics.rs"]
 mod zero_padding_semantics;
 // v58: these identities are SEMANTICALLY VALID even though any physical
 // alias/copy/zero-insertion still requires a released exact FrozenExecutionPlan.
 // These are Rust source tests until cargo test is executed on a real toolchain.
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/zero_and_identity_shape_contracts.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/zero_and_identity_shape_contracts.rs"]
 mod zero_and_identity_shape_contracts;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/scalar_tile_and_single_input_join.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/scalar_tile_and_single_input_join.rs"]
 mod scalar_tile_and_single_input_join;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/writable_stride_injectivity.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/writable_stride_injectivity.rs"]
 mod writable_stride_injectivity;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/validation/empty_boolean_and_count_reductions.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/validation/empty_boolean_and_count_reductions.rs"]
 mod empty_boolean_and_count_reductions;

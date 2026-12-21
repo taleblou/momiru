@@ -1687,17 +1687,17 @@ pub fn gpu_elementwise_blocks_seed(n: u64, threads: u16, policy: GpuOfflineSeedP
 }
 
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/aot/ranking_regressions.rs"]
+#[path = "../../../tests/tensor_light/unit/aot/ranking_regressions.rs"]
 mod ranking_regressions;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/aot/seed_arithmetic_regressions.rs"]
+#[path = "../../../tests/tensor_light/unit/aot/seed_arithmetic_regressions.rs"]
 mod seed_arithmetic_regressions;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/aot/offline_target_and_policy_regressions.rs"]
+#[path = "../../../tests/tensor_light/unit/aot/offline_target_and_policy_regressions.rs"]
 mod offline_target_and_policy_regressions;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/aot/fallible_candidate_memory.rs"]
+#[path = "../../../tests/tensor_light/unit/aot/fallible_candidate_memory.rs"]
 mod fallible_candidate_memory;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/aot/cpu_core_set_worker_seed.rs"]
+#[path = "../../../tests/tensor_light/unit/aot/cpu_core_set_worker_seed.rs"]
 mod cpu_core_set_worker_seed;

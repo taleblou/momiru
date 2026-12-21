@@ -304,7 +304,7 @@ pub fn stable_hash_pair<T: Hash + ?Sized>(value: &T, domain: u64) -> (u64, u64) 
 }
 
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/execution/paired_identity_tests.rs"]
+#[path = "../../../tests/tensor_light/unit/execution/paired_identity_tests.rs"]
 mod paired_identity_tests;
 // =============================================================================
 // Shared execution identity and validation surface
@@ -468,7 +468,7 @@ pub(crate) const fn arena_guarantees_slot_alignment(
 }
 
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/execution/slot_alignment_regression.rs"]
+#[path = "../../../tests/tensor_light/unit/execution/slot_alignment_regression.rs"]
 mod slot_alignment_regression;
 mod ir;
 mod plan;

@@ -1921,14 +1921,14 @@ pub(crate) fn normalize_index(index: isize, dim: usize) -> Result<usize, TensorE
 }
 
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/tensor/checked_host_allocation_tests.rs"]
+#[path = "../../../tests/tensor_light/unit/tensor/checked_host_allocation_tests.rs"]
 mod checked_host_allocation_tests;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/tensor/precomputed_bounded_rng_tests.rs"]
+#[path = "../../../tests/tensor_light/unit/tensor/precomputed_bounded_rng_tests.rs"]
 mod precomputed_bounded_rng_tests;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/tensor/randperm_length_boundary_tests.rs"]
+#[path = "../../../tests/tensor_light/unit/tensor/randperm_length_boundary_tests.rs"]
 mod randperm_length_boundary_tests;
 #[cfg(test)]
-#[path = "../../tests/tensor_light/unit/tensor/bernoulli_full_precision_tests.rs"]
+#[path = "../../../tests/tensor_light/unit/tensor/bernoulli_full_precision_tests.rs"]
 mod bernoulli_full_precision_tests;

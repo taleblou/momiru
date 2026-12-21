@@ -274,7 +274,7 @@ impl PlanDb {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/exact_catalog_key_window_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/exact_catalog_key_window_tests.rs"]
 mod exact_catalog_key_window_tests;
 impl core::fmt::Display for PlanResolveError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -517,7 +517,7 @@ fn buffer_address_ranges_representable(buffer: BufferHandle) -> bool {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/checked_external_address_range_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/checked_external_address_range_tests.rs"]
 mod checked_external_address_range_tests;
 #[inline(always)]
 fn byte_ranges_overlap(a_start: u128, a_bytes: usize, b_start: u128, b_bytes: usize) -> bool {
@@ -561,7 +561,7 @@ fn external_base_alignment(storage: usize, slot: usize, arena: usize) -> usize {
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/external_base_alignment_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/external_base_alignment_tests.rs"]
 mod external_base_alignment_tests;
 /// A foreign base pointer replaces the *whole* immutable arena, not just
 /// the logical tensor payload of one storage. A root slot may begin at a
@@ -596,10 +596,10 @@ fn external_device_matches_frozen_topology(
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/external_device_mapping_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/external_device_mapping_tests.rs"]
 mod external_device_mapping_tests;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/external_arena_coverage_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/external_arena_coverage_tests.rs"]
 mod external_arena_coverage_tests;
 impl FrozenExecutionPlan {
     fn storage_requires_external_binding(
@@ -1520,11 +1520,11 @@ where
 }
 
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/physical_alias_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/physical_alias_tests.rs"]
 mod physical_alias_tests;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/replay_preallocation_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/replay_preallocation_tests.rs"]
 mod replay_preallocation_tests;
 #[cfg(test)]
-#[path = "../../../tests/tensor_light/unit/execution/runtime/replay_quiescence_guard_tests.rs"]
+#[path = "../../../../tests/tensor_light/unit/execution/runtime/replay_quiescence_guard_tests.rs"]
 mod replay_quiescence_guard_tests;

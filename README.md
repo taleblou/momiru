@@ -45,25 +45,25 @@ We aim to build an AI framework with the **expressiveness researchers expect** a
 
 ## Current implementation status
 
-The status below describes the checked-in source tree reviewed on **11 November 2026**. **Source present** means implemented files exist; it does not claim that tests passed, artifacts were released, or GPU execution is available.
+The status below describes the checked-in source tree reviewed on **21 December 2026**. **Source present** means implemented files exist; it does not claim that artifacts were released or GPU execution is available.
 
 | Area | Status in this source snapshot | Scope / evidence |
 | --- | --- | --- |
-| `momiru::tensor` | **Source present** | Generic-element tensors, runtime-defined N-D shapes, host storage/views, indexing and explicit CPU numerical paths. |
-| `momiru::tensor_light` | **Source present** | Independent fixed-rank `f32` tensor edition, with compile-time rank **0–8**, owned storage/views and constrained execution. |
-| Execution-plan infrastructure | **Source present** | UASDEA-style validated/frozen plans, execution modules, CPU paths and AOT prototype components. |
-| CPU-oriented optimization work | **Source present** | SIMD/ISA- and workload-specific code paths, tests, and benchmarks; measured gains not asserted. |
-| Tests | **Sources present** | Unit, integration, conformance and canonical suites for both editions. |
-| Examples and benchmarks | **Sources present** | Separate tensor and `tensor_light` examples and offline benchmark targets. |
+| `momiru::tensor` | **Source present** | Generic-element tensors, runtime-defined N-D shapes, signed-stride host layouts/views, indexing and zero-copy reshape. No numerical execution module is implemented in this edition. |
+| `momiru::tensor_light` | **Source present** | Independent fixed-rank `f32` tensor edition, with compile-time rank **0–8**, owned storage, signed views, auxiliary results and constrained execution. |
+| Execution-plan infrastructure | **Source present (Light only)** | UASDEA-style validated/frozen plans, deterministic runtime, a restricted built-in CPU `f32` provider and feature-gated offline AOT prototype components. |
+| CPU-oriented optimization work | **Source present** | Portable and AVX2 CPU kernel paths, alignment/tuning validation and 23 offline benchmark targets; measured gains are not asserted. |
+| Tests | **Sources present** | Unit, regression and integration suites for both editions, including layout, view, RNG, allocation, runtime and execution-validation coverage. |
+| Examples and benchmarks | **Sources present** | Runnable `tensor_basic` and `tensor_light_basic` examples plus 23 declarative benchmark targets. |
 | Repository infrastructure | **Present** | Cargo manifest/lock, pinned Rust toolchain, build script, GitHub workflows and maintainer documentation. |
-| Rust build and test pass | **Not verified in this review** | A Rust compiler/Cargo toolchain was not available in the review environment. |
+| Rust build and test pass | **Validated locally (Linux x86_64)** | Library and all-target checks (default and all features), tests, doc tests, formatting, Clippy, rustdoc, package build and benchmark compilation were exercised with Rust 1.99.1 during the audit. The GitHub Actions matrix remains the cross-platform reference. |
 | GPU backend and signed artifact loader | **Not verified / not shipped as a complete runtime** | Do not infer them from prototype or target abstractions. |
 | `momiru::dataframe` | **Reserved only** | Future domain directory, not a registered Rust module. |
 | `momiru::learn` | **Reserved only** | Future autograd/training domain, not a registered Rust module. |
 | `momiru::vision` | **Reserved only** | Future domain directory, not a registered Rust module. |
 | `momiru::visual` | **Reserved only** | Future domain directory, not a registered Rust module. |
 
-**Programming-language source policy:** Momiru contains only Rust (`.rs`) code. Markdown, TOML, YAML, the Cargo lockfile and GitHub metadata are documentation and configuration rather than additional programming-language implementations. There are exactly **two tensor editions**; `dataframe`, `learn`, `vision`, and `visual` are planned **peer domains**, not `*_light` variants. In particular, `src/lib.rs` currently exposes **only** `tensor` and `tensor_light`, with **no root `momiru::Tensor` alias**.
+**Programming-language source policy:** Momiru contains only Rust (`.rs`) code. Markdown, TOML, YAML, the Cargo lockfile and GitHub metadata are documentation and configuration rather than additional programming-language implementations. There are exactly **two tensor editions**; `dataframe`, `learn`, `vision`, and `visual` are planned **peer domains**, not `*_light` variants. In particular, `src/momiru/lib.rs` currently exposes **only** `tensor` and `tensor_light`, with **no root `momiru::Tensor` alias**.
 
 ## Architecture
 
@@ -72,17 +72,18 @@ The status below describes the checked-in source tree reviewed on **11 November 
 ```text
 momiru/
 ├── src/
-│   ├── lib.rs                # Exposes tensor and tensor_light
-│   ├── tensor/               # Generic-element, runtime-ND tensor edition
-│   ├── tensor_light/         # Independent fixed-rank f32 tensor edition
-│   ├── dataframe/            # Reserved: future data processing
-│   ├── learn/                # Reserved: future autograd / neural networks
-│   ├── vision/               # Reserved: future computer vision
-│   └── visual/               # Reserved: future visualization
-├── tests/                   # Edition-scoped unit/integration/conformance tests
-├── examples/                # Existing tensor usage examples
-├── benches/                 # Independent offline CPU benchmark targets
-├── docs/                    # Architecture, developer guides and design decisions
+│   └── momiru/
+│       ├── lib.rs           # Exposes tensor and tensor_light
+│       ├── tensor/          # Generic-element, runtime-ND tensor edition
+│       ├── tensor_light/    # Independent fixed-rank f32 tensor edition
+│       ├── dataframe/       # Reserved: future data processing
+│       ├── learn/           # Reserved: future autograd / neural networks
+│       ├── vision/          # Reserved: future computer vision
+│       └── visual/          # Reserved: future visualization
+├── tests/                   # Unit/regression includes and integration tests
+├── examples/                # Runnable tensor and tensor_light examples
+├── benches/                 # 23 declarative offline CPU benchmark targets
+├── docs/a02/                # Host layout behavior guides
 ├── .github/                 # CI, release and security workflows
 ├── build.rs                 # Conservative build/admission provenance checks
 ├── Cargo.toml               # Single crate, explicit features and bench targets
@@ -95,9 +96,9 @@ momiru/
 | Intended use | General host tensors with runtime-determined dimensions | Specialized FP32 tensors with compile-time rank |
 | Public tensor type | `Tensor<T>` | `Tensor<const R: usize>` (`f32` alias) |
 | Shape/rank | Dynamic N-D | `R` from 0 through 8 |
-| Supported numeric execution | Explicitly registered, typed CPU paths | Restricted built-in `f32` CPU provider for validated plans |
-| Storage/views | Generic element and host view interfaces | Separate fixed-rank storage and view interfaces |
-| Execution | Own plan, native, runtime, CPU and prototype AOT code | Own validated execution and feature-gated offline AOT code |
+| Numerical execution | None in this edition; host layout, views and indexing only | Restricted built-in `f32` CPU provider for validated frozen plans |
+| Storage/views | Generic element and signed-stride host view interfaces | Separate fixed-rank nonnegative and signed view interfaces |
+| Execution-plan code | Not implemented | `execution` module with validated frozen plans, runtime, CPU backend and feature-gated `aot` |
 | Cross-edition conversion | Not implicit | Not implicit |
 
 **UASDEA-based execution** is an architectural contract in the present source: numerical execution is associated with explicitly validated plans and supported capabilities, rather than an unconditional global eager-compute facade. The current AOT and artifact identities are **prototypes**, not claims of a cryptographically signed production release system.
@@ -109,14 +110,13 @@ flowchart TD
     Client -. Future application domain adapters .-> Apps[Reserved: learn / vision / dataframe / visual]
     Apps -. Explicit public APIs when implemented .-> GT
     Apps -. Explicit public APIs when implemented .-> LT
-    GT --> GA[Own storage / views / execution]
+    GT --> GA[Host storage / layout / views]
     LT --> LA[Own storage / views / execution]
-    GA --> CPU[Validated CPU execution paths]
-    LA --> CPU
+    LA --> CPU[Validated CPU execution and feature-gated AOT]
     CPU -. Future verified accelerators .-> Other[GPU / extended backends]
 ```
 
-The diagram is a **high-level architectural view**, not a promise that reserved domains or GPU execution already work. Read [architecture overview](docs/architecture/overview.md), [module boundaries](docs/architecture/module-boundaries.md), [UASDEA contracts](docs/architecture/uasdea.md), [AOT/artifacts](docs/architecture/aot-and-artifacts.md), and [ADR 0001](docs/adr/0001-single-crate-independent-tensor-modules.md).
+The diagram is a **high-level architectural view**, not a promise that reserved domains or GPU execution already work. Read the [General layout guide](docs/a02/momiru-general-layouts.md) and [Light layout guide](docs/a02/momiru-light-layouts.md) for the implemented host layout contracts.
 
 ## Development roadmap
 
@@ -125,7 +125,7 @@ These milestones are **planned engineering phases**, not fixed release dates. A 
 | Phase | Focus | Expected deliverables | Acceptance gate | Position |
 | --- | --- | --- | --- | --- |
 | **R0 — Foundation** | Consolidated Rust source and architecture | One Cargo crate, independent tensor APIs, dual-author MIT attribution, tests, examples, docs, CI workflows. | Source structure and contracts review. | **Source established** |
-| **R1 — Verified tensor engines** | Establish a dependable baseline | Compile/test both tensor editions on pinned toolchain, validate edge cases and CPU execution plans. | `cargo test`, conformance and cross-platform CI with public logs. | **Next verification gate** |
+| **R1 — Verified tensor engines** | Establish a dependable baseline | Compile/test both tensor editions on pinned toolchain, validate edge cases and CPU execution plans. | `cargo test`, conformance and cross-platform CI with public logs. | **Local validation complete; cross-platform CI pending** |
 | **R2 — CPU performance and execution** | Efficient numerical computing | Optimize hot paths, SIMD/parallel CPU execution, offline AOT validation, memory reuse. | Correctness parity, measured latency/throughput, no unsafe regressions. | Existing source work; validation pending |
 | **R3 — Autograd** | Reverse-mode differentiation | Graph/tape design, backward kernels, gradient accumulation and controls. | Reference/finite-difference gradient checks. | Planned |
 | **R4 — `learn` training framework** | Train useful models end to end | Modules/layers, losses, optimizers, schedulers, datasets, batch loading, checkpointing. | Reproducible training, inference and resume examples. | Reserved today |
@@ -135,7 +135,7 @@ These milestones are **planned engineering phases**, not fixed release dates. A 
 
 ### What happens next?
 
-The immediate priority is **R1: compile, execute and validate the two existing tensor editions** using Rust 1.99.1, including the optional AOT feature. Capture CI evidence and representative CPU benchmark results; identify remaining gaps before starting the autograd core and initial model-training pipeline.
+Local validation has exercised **R1** for the two existing tensor editions using Rust 1.99.1, including the optional AOT feature and benchmark compilation. Remaining R1 evidence is cross-platform CI execution and independently reproduced benchmark records; identify remaining gaps before starting the autograd core and initial model-training pipeline.
 
 ### Intended model-training workflow (future)
 
@@ -194,9 +194,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The fixed-rank edition instead uses `momiru::tensor_light::Tensor::<R>` with an `f32` payload, as shown in [`examples/tensor_light_basic.rs`](examples/tensor_light_basic.rs). The API types are deliberately distinct, and no root-level `momiru::Tensor` is provided.
 
-**Verification note:** The above commands and snippet are grounded in the source tree; **Rust/Cargo execution was not available in this review environment**. They must be run before public claims of successful compilation or stable compatibility.
+**Verification note:** The commands above describe the repository's validation surface. Generate local API documentation with `cargo doc --no-deps --all-features --open`.
 
-See [getting started](docs/getting-started.md), [API reference](docs/reference/README.md), [compatibility and limitations](docs/compatibility.md), [setup](docs/development/setup.md), [testing](docs/development/testing.md), [troubleshooting](docs/troubleshooting.md), and the [Tensor](docs/guides/tensor.md) / [Tensor Light](docs/guides/tensor_light.md) guides.
+See the [General layout guide](docs/a02/momiru-general-layouts.md), the [Light layout guide](docs/a02/momiru-light-layouts.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Testing, benchmarking and release standards
 
@@ -210,25 +210,22 @@ Correctness and credible performance evidence are central to Momiru's direction:
 - **Performance:** publish hardware, compiler/profile, workload shapes, warmups, threads, timing methodology, baseline and variability.
 - **Releases:** pass relevant test/CI gates, document actual hardware coverage, and avoid presenting AOT prototypes as signed production artifacts.
 
-For an existing offline benchmark target, use `cargo bench --bench tensor_cpu_matmul` only after confirming your toolchain/build. A benchmark **file** does not establish a benchmark **result**. See [benchmarking](docs/performance/benchmarking.md), [reproducibility](docs/performance/reproducibility.md), and [safety](docs/security/safety.md).
+For an existing offline benchmark target, use `cargo bench --bench tensor_cpu_matmul` only after confirming your toolchain/build. A benchmark **file** does not establish a cross-platform benchmark **result**; record the toolchain, target, CPU and measured output when reporting performance.
 
 ## Documentation and contribution
 
 | Resource | Purpose |
 | --- | --- |
-| [Documentation index](docs/README.md) | Architecture and engineering references. |
-| [Getting started](docs/getting-started.md) | Source-backed setup and examples. |
-| [API reference](docs/reference/README.md) | Public entry points, source-backed examples, and complete local Rustdoc generation. |
-| [Compatibility](docs/compatibility.md) | Current implementation boundaries and unverified platform/runtime claims. |
-| [Troubleshooting](docs/troubleshooting.md) | Toolchain, import, shape, view, and plan-admission diagnostics. |
-| [Release verification](docs/development/release.md) | GitHub upload, tests, legal, and publication gates. |
-| [UASDEA architecture](docs/architecture/uasdea.md) | Plan-based execution contracts. |
-| [Testing](docs/development/testing.md) | Registered suites and correct validation claims. |
+| [General layout guide](docs/a02/momiru-general-layouts.md) | Runtime-rank host layout, views and stepped slicing contracts. |
+| [Light layout guide](docs/a02/momiru-light-layouts.md) | Fixed-rank signed layouts, flattening, broadcasting and overlap rules. |
+| [Examples](examples/) | Runnable `tensor_basic` and `tensor_light_basic` programs. |
+| [Benchmark targets](benches/) | Offline CPU benchmark sources declared in `Cargo.toml`. |
 | [Contributing](CONTRIBUTING.md) | Code quality and PR workflow. |
 | [Security](SECURITY.md) | Responsible vulnerability reports. |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Community standards. |
 | [Changelog](CHANGELOG.md) | Source and packaging history. |
 | [Support](SUPPORT.md) | Project help and communication. |
+| Rustdoc | Generate locally with `cargo doc --no-deps --all-features --open`. |
 
 Contributions should maintain explicit module boundaries, avoid unreviewed unsafe behavior, include tests for observable functionality, and provide reproducible benchmarks for optimization claims.
 

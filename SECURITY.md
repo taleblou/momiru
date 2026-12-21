@@ -11,10 +11,10 @@ The consolidated project is in an early development stage. No formal security-su
 
 ## Threat boundaries
 
-- `tensor` contains generic host tensor/view contracts plus plan-bound typed execution; validated resource lifetimes and aliasing are essential.
-- `tensor_light` contains fixed-rank f32 storage, graph/IR and CPU execution; target/device metadata is not a runtime authorization token.
+- `tensor` contains generic host tensor/layout/view contracts only; validated bounds, signed strides and mutable-view uniqueness are essential.
+- `tensor_light` contains fixed-rank f32 storage, graph/IR, frozen-plan validation and CPU execution; target/device metadata is not a runtime authorization token.
 - Native CPU admission metadata from `build.rs` is conservative build context, **not** a signature or independent supply-chain verification.
 - Canonical catalogs with `NOT_RUN` cases must not be reported as empirically qualified kernels or platform support.
 - Unsafe blocks require explicit invariants and regression coverage.
 
-See [docs/security/safety.md](docs/security/safety.md) for engineering rules.
+See the unsafe-boundary and memory-safety guidance in [README.md](README.md) and documented `# Safety` sections in the source.

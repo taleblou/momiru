@@ -13,7 +13,7 @@ cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-Treat formatting and lint enforcement as validation goals, not as proof that existing source was prevalidated. Generate the full public API with `cargo doc --locked --no-deps` when changing public interfaces; update [API reference](docs/reference/README.md), [compatibility](docs/compatibility.md), and [release checklist](docs/development/release.md) only where the source warrants it. For CPU performance changes, run the matching `benches/tensor_*.rs` or `benches/tensor_light_*.rs` target and record toolchain, OS, CPU, baseline, method and noise. Do not introduce runtime performance search into frozen-plan replay.
+Treat formatting and lint enforcement as validation goals, not as proof that existing source was prevalidated. Generate the full public API with `cargo doc --locked --no-deps --all-features` when changing public interfaces, and keep README claims aligned with implemented modules. For CPU performance changes, run the matching `benches/tensor_*.rs` or `benches/tensor_light_*.rs` target and record toolchain, OS, CPU, baseline, method and noise. Do not introduce runtime performance search into frozen-plan replay.
 
 ## Pull request expectations
 

@@ -408,7 +408,7 @@ fn select_screening_winner(ranks: &[ScreeningRank]) -> (usize, Option<usize>) {
     // tournament. Its independent held-out comparison is a release gate.
     let mut challenger: Option<usize> = None;
     for index in 0..ranks.len() {
-        if index == winner {
+        if index == winner || ranks[index].lower_ns() > best_upper {
             continue;
         }
         if challenger.is_none_or(|old| ranks[index].median_key() < ranks[old].median_key()) {

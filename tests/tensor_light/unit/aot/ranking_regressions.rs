@@ -57,6 +57,21 @@ fn touching_intervals_stay_eligible_and_exact_ties_use_candidate_identity() {
 }
 
 #[test]
+fn ineligible_candidate_with_lower_median_is_not_the_held_out_challenger() {
+    let ranks = [
+        // Winner: establishes the minimum upper bound and wins on workspace.
+        rank(1, 100, 1, 0),
+        // Provably slower than the winner: lower bound 110 > minimum upper 101.
+        rank(2, 150, 40, 0),
+        // Eligible but higher median; its wide interval reaches the threshold.
+        rank(3, 200, 150, 1),
+    ];
+    let (winner, challenger) = select_screening_winner(&ranks);
+    assert_eq!(ranks[winner].id.lo, 1);
+    assert_eq!(challenger.map(|index| ranks[index].id.lo), Some(3));
+}
+
+#[test]
 fn saturated_bounds_and_one_candidate_remain_well_defined() {
     let ranks = [rank(1, u64::MAX - 1, 10, 16), rank(2, u64::MAX, 0, 8)];
     assert_eq!(ranks[0].upper_ns(), u64::MAX);

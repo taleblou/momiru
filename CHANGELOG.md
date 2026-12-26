@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Restored the four A02 layout/view integration suites, all 23 offline benchmark targets, the General and Light A02 layout guides, and runnable `tensor_basic` / `tensor_light_basic` examples.
 - Restored `PredicateMask::is_empty`, signed view reborrows for Light views, empty non-affine flatten overflow checks and stride-GCD collision detection.
 - Added direct public-API regression tests for Light storage, indexing, views, bounded construction, auxiliary results, reduction metadata and canonical numeric helpers.
+- Added deterministic property-style regressions comparing signed stride-collision classification, Python-compatible slicing and integer-range construction against independent exhaustive references.
 
 ### Fixed
 - Cleared compiler warnings, rustdoc HTML-tag warnings and Clippy warnings across the library, tests, benchmarks and build script while preserving the pinned toolchain and zero third-party dependencies.
